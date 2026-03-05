@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh Sách Sản Phẩm</title>
+  </head>
+  <body>
+    <h1>Danh Sách Sản Phẩm Cho Tết</h1>
+    <ul id="product-list">
+      <!-- Danh sách sản phẩm -->
+    </ul>
+    <form id="product-form">
+      <input type="text" id="product-name" placeholder="Tên sản phẩm" />
+      <br />
+      <input type="number" id="product-price" placeholder="Giá (VND)" />
+      <br />
+      <button type="submit">Thêm sản phẩm</button>
+    </form>
+
+    <script>
+      const productsListElement = document.querySelector("#product-list");
+      const formElement = document.querySelector("#product-form");
+      const nameInput = document.querySelector("#product-name");
+      const priceInput = document.querySelector("#product-price");
+
+      let products = [
+        { id: 1, name: "Bánh Chưng", price: 150000 },
+        { id: 2, name: "Giò Lụa", price: 180000 },
+        { id: 3, name: "Canh Dưa", price: 500000 },
+        { id: 4, name: "Mứt Tết", price: 120000 },
+        { id: 5, name: "Bao Lì Xì", price: 25000 },
+        { id: 6, name: "Dưa Hấu Tết", price: 80000 },
+      ];
+
+      const formatCurrency = (price) => {
+        return price.toLocaleString("it-IT", {
+          style: "currency",
+          currency: "VND",
+        });
+      };
+
+      const renderProducts = (products) => {
+        let html = "";
+        products.forEach((product) => {
+          html += `
+            <li>
+              <div class="product">
+                <p>${product.name}</p>
+                <p>${formatCurrency(product.price)}</p>
+                <button class="update-product" data-id="${product.id}">Cap nhat gia</button>
+                <button class="delete-product" data-id="${product.id}">Xóa</button>
+              </div>
+            </li>
+          `;
+        });
+        productsListElement.innerHTML = html;
+      };
+
+      renderProducts(products);
+
+      formElement.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const name = nameInput.value.trim();
+        const price = +priceInput.value;
+
+        if (!name || !price) {
+          alert("Vui lòng nhập đầy đủ thông tin");
+          return;
+        }
+
+        const newProduct = {
+          id: products.length + 1,
+          name,
+          price,
+        };
+
+        products.push(newProduct);
+        renderProducts(products);
+
+        nameInput.value = "";
+        priceInput.value = "";
+      });
+
+      productsListElement.addEventListener("click", (e) => {
+        if (e.target.classList.contains("delete-product")) {
+          const id = +e.target.dataset.id;
+          products = products.filter((p) => p.id !== id);
+          renderProducts(products);
+        }
+      });
+
+      productsListElement.addEventListener("click", (e) => {
+        if (e.target.classList.contains("update-product")) {
+          const id = +e.target.dataset.id;
+          const index = products.findIndex((p) => p.id === id);
+          let newPrice = +prompt("Nhap gia moi:");
+          products[index].price = newPrice;
+          renderProducts(products);
+        }
+      });
+    </script>
+  </body>
+</html>
